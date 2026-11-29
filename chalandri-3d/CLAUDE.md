@@ -13,7 +13,7 @@ Interactive 3D study of two plots in Chalandri (Athens) for a 4-level apartment 
 ## Planning rules used
 - ΣΔ 0.8, κάλυψη 50%, max height 14 m, front yard (πρασιά) 4 m, +25% extra non-counted area (slider).
 - Underground parking by default (no pilotis). Default 4 levels (`P.lv`).
-- Plot 2 is new plot 22 of Ο.Τ. 753: the whole old Αγράφων strip plus a corridor 4,18 × 11,1 m between plots 21 and 23 to the pedestrian street (≈ 1.637 m², `GEO.v2.p22`, `slot`, `a22`). The corridor sits on the strip edge at A19–A20 (4,28 m) of the surveyor's diagram; the strip's north edges match that diagram to a few cm. The strip is only 7–9,7 m wide, so `calc22()` has two scenarios (`P.sys`): `none` (no side setbacks: buildings 11 m long across the strip, a 2,5 m path on the north side, party wall on the south boundary) and `free` (3 m setbacks: nothing fits, the remaining band is drawn red). No car access, so no parking. The old hypothesis plots in `GEO.v2.new2` are no longer used.
+- Plot 2: the exact new plot is still a hypothesis. It is drawn as a corner plot at the west tip of Ο.Τ. 753, with the area chosen in the panel (700/800/950/1100 m²).
 
 ## Main parts of index.html
 - `P` holds the state. `calc()` computes floors, footprint and parking. `building()` draws the block and its site: `facadeFloor()` (recessed glazing, piers, wall bays, frames, sliding timber shutters, entrance on the face nearest the car street), `balcony()` (deeper on the street and garden faces), `roof()` (stair/lift housing, pergola, solar heaters), then lawn, entrance path, parking ramp (`placeRamp`), pool (plot 1), `fence()` and `trees()` (olives, cypresses).
