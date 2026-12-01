@@ -106,8 +106,10 @@ details.box>.inner{padding:2px 12px 12px;display:flex;flex-direction:column;gap:
 .tablewrap{padding:0 16px 24px}
 @media (max-width:900px){.tablewrap{overflow-x:auto}th{position:static!important}}
 /* Σε μεσαίες οθόνες κρύβονται δύο βοηθητικές στήλες· φαίνονται στο συρτάρι κάθε ακινήτου. */
-@media (max-width:1800px){.c-ppsm,.c-reno,.c-arv{display:none}}
-@media (max-width:640px){.c-main,.c-ppsm,.c-vsMarket,.c-arv,.c-reno,.c-profit,.c-maxOffer,.c-liq,.c-safety{display:none}#tbody td.title{min-width:0;width:42vw;max-width:42vw}.thumb{display:none}#tbody .score::before{width:24px}td.title small{display:none}.tablewrap{padding:0 8px 24px}th,td{padding:8px 4px;font-size:13px}.howto{margin:0 8px 10px}.picks{margin:10px 8px 4px}}
+@media (max-width:1800px){.c-ppsm,.c-reno,.c-arv,.c-main{display:none}}
+.gap{color:var(--muted);font-size:12px}
+@media (max-width:1500px){.c-vsMarket{display:none}}
+@media (max-width:640px){.c-cash,.c-main,.c-ppsm,.c-vsMarket,.c-arv,.c-reno,.c-profit,.c-maxOffer,.c-liq,.c-safety{display:none}#tbody td.title{min-width:0;width:42vw;max-width:42vw}.thumb{display:none}#tbody .score::before{width:24px}td.title small{display:none}.tablewrap{padding:0 8px 24px}th,td{padding:8px 4px;font-size:13px}.howto{margin:0 8px 10px}.picks{margin:10px 8px 4px}}
 .arv-t td{white-space:normal;padding:6px 4px}.arv-t td:last-child{width:96px}.arv-t .note{font-size:11.5px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
@@ -324,8 +326,9 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const nf = new Intl.NumberFormat("el-GR", { maximumFractionDigits: 0 });
 const pn = (v) => (+v).toLocaleString("el-GR", { maximumFractionDigits: 2 });
-const eur = (v) => v == null || !isFinite(v) ? "—" : "€" + nf.format(Math.round(v));
-const pct = (v) => v == null || !isFinite(v) ? "—" : (v * 100).toFixed(1).replace(".", ",") + "%";
+// Αρνητικά με πραγματικό σύμβολο πλην, πριν από το €: «−€43.624».
+const eur = (v) => v == null || !isFinite(v) ? "—" : (Math.round(v) < 0 ? "−" : "") + "€" + nf.format(Math.abs(Math.round(v)));
+const pct = (v) => v == null || !isFinite(v) ? "—" : (v * 100).toFixed(1).replace(".", ",").replace("-", "−") + "%";
 const num = (v) => v == null || !isFinite(v) ? "—" : nf.format(Math.round(v));
 const median = (a) => { a = a.filter((x) => x > 0).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
 const medianAny = (a) => { a = a.filter((x) => x != null && isFinite(x)).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
@@ -776,6 +779,7 @@ const COLS = [
   ["score", "Βαθμός", (c) => c.score ?? -1, "Βαθμός ευκαιρίας 0–100 = ROI × ρευστότητα"],
   ["roi", "ROI", (c) => c.roi ?? -1e12, "Καθαρό κέρδος προς τα χρήματα που βάζεις"],
   ["profit", "Κέρδος", (c) => c.profit ?? -1e12, "Καθαρό κέρδος μετά από φόρο"],
+  ["cash", "Κεφάλαιο", (c) => c.invested ?? -1, "Πόσα χρήματα βάζεις εσύ: αγορά, κόστη αγοράς, ανακαίνιση και κράτηση, μείον το δάνειο"],
   ["maxOffer", "Μέγ. προσφορά", (c) => c.maxOffer ?? -1e12, "Η υψηλότερη τιμή αγοράς που πιάνει τον στόχο ROI"],
   ["safety", "Αντοχή", (c) => c.safety ?? -9, "Πόσο μπορεί να πέσει η τιμή πώλησης πριν μηδενιστεί το κέρδος"],
   ["liq", "Ρευστότητα", (c) => c.liq.score, "Πόσο εύκολα πουλιέται μετά την ανακαίνιση, 0–100"],
@@ -793,7 +797,9 @@ const scoreEl = (v) => el("span", { class: "score " + scoreLevel(v), style: `--w
 const VERDICT = { hi: "Καλή ευκαιρία", mid: "Θέλει έλεγχο", lo: "Δεν βγαίνει" };
 const safetyText = (v) => v == null ? "—" : v <= 0 ? "0%" : Math.round(v * 100) + "%";
 // Η μέγιστη προσφορά δεν εμφανίζεται ποτέ πάνω από τη ζητούμενη τιμή: πάνω από αυτήν δεν έχει νόημα να προσφέρεις.
-const offerText = (c) => !(c.maxOffer > 0) ? "—" : c.l.price && c.maxOffer >= c.l.price ? "η ζητούμενη" : eur(c.maxOffer);
+// Κάτω από τη ζητούμενη δείχνει και πόση έκπτωση πρέπει να πετύχεις στη διαπραγμάτευση.
+const offerText = (c) => !(c.maxOffer > 0) ? "—" : !c.l.price ? eur(c.maxOffer) : c.maxOffer >= c.l.price ? "η ζητούμενη"
+  : el("span", { title: "Έκπτωση που χρειάζεται από τη ζητούμενη τιμή" }, eur(c.maxOffer), el("small", { class: "gap" }, ` −${Math.round((1 - c.maxOffer / c.l.price) * 100)}%`));
 function renderHead() {
   $("thead").replaceChildren(...COLS.map(([k, label, get, help]) => {
     const th = el("th", { class: (k === "title" ? "" : "num ") + "c-" + k, scope: "col" });
@@ -821,6 +827,7 @@ function row(c) {
     reno: () => el("td", { class: "num c-reno" }, eur(c.renoTot)),
     profit: () => el("td", { class: "num c-profit " + (c.profit > 0 ? dimmed(true) : c.profit < 0 ? "neg" : ""), title: c.shaky && c.profit > 0 ? "Αβέβαιο: δες τις ετικέτες" : null }, eur(c.profit)),
     roi: () => el("td", { class: "num c-roi " + roiClass(c) }, pct(c.roi)),
+    cash: () => el("td", { class: "num c-cash" }, eur(c.invested)),
     liq: () => el("td", { class: "num c-liq", title: `${LIQ_LABEL[c.liq.level]} ρευστότητα · πώληση σε ~${c.liq.months} μήνες` + (c.liq.why.length ? "\n" + c.liq.why.map(([p, t]) => `${p} ${t}`).join("\n") : "") }, el("span", { class: "liq " + c.liq.level }, c.liq.score)),
     score: () => el("td", { class: "num c-score" }, scoreEl(c.score)),
     maxOffer: () => el("td", { class: "num c-maxOffer" }, offerText(c)),
