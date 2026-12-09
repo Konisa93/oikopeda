@@ -345,8 +345,8 @@ const ASSUMPTIONS = [
   ]],
   ["Ανακαίνιση (€/m² κύριων χώρων)", [
     ["renoLight", "Ελαφριά: από 2005 με κλάση Α–Γ, ή ήδη ανακαινισμένο", 250, ""],
-    ["renoMedium", "Μέτρια: 1985–2004, από 2005 με κακή κλάση, ή χωρίς έτος", 450, ""],
-    ["renoHeavy", "Πλήρης: πριν το 1985, ημιτελές, ή «χρήζει ανακαίνισης»", 700, ""],
+    ["renoMedium", "Μέτρια: 2000–2004, από 2005 με κακή κλάση, ή χωρίς έτος", 450, ""],
+    ["renoHeavy", "Πλήρης: πριν το 2000 (εκτός αν γράφει ότι ανακαινίστηκε), ημιτελές, ή «χρήζει ανακαίνισης»", 700, ""],
     ["contingency", "Απρόβλεπτα (%)", 15, ""],
   ]],
   ["Κράτηση & πώληση", [
@@ -449,7 +449,8 @@ function conditionWhy(l) {
   const noCert = !l.energyClass || /εκκρεμ|δεν απαιτ/i.test(l.energyClass);
   if (l.year >= 2005 && (goodEnergy || noCert)) return ["light", `κτίριο ${l.year}` + (goodEnergy ? `, κλάση ${l.energyClass}` : "")];
   if (l.year >= 2005) return ["medium", `κτίριο ${l.year} αλλά κλάση ${l.energyClass}`];
-  if (l.year >= 1985) return ["medium", `κτίριο ${l.year}`];
+  // Πριν το 2000 και χωρίς αναφορά σε ανακαίνιση (ελέγχθηκε πιο πάνω): πλήρης ανακαίνιση.
+  if (l.year >= 2000) return ["medium", `κτίριο ${l.year}`];
   return ["heavy", `κτίριο ${l.year}`];
 }
 const condition = (l) => conditionWhy(l)[0];
@@ -1250,6 +1251,8 @@ fetch("data/arv-defaults.json", { cache: "no-cache" }).then((r) => r.ok ? r.json
   // Το Intrum μερικές φορές έχει το ίδιο ακίνητο (ίδιος κωδικός) δύο φορές· κρατάμε την πιο πρόσφατη αγγελία.
   const byCode = new Map();
   for (const l of db.listings.filter((x) => !x.removedAt)) { const p = byCode.get(l.code); if (!p || l.id > p.id) byCode.set(l.code, l); }
+  // Το Intrum συχνά δεν συμπληρώνει το έτος, αλλά το γράφει στην περιγραφή («πολυκατοικίας κατασκευής 1976»).
+  for (const l of byCode.values()) if (!l.year) { const m = /(?:κατασκευής|κατασκευασμέν\S*|ανεγέρθηκε|χτίστηκε|κτίστηκε)\s+(?:το\s+|του\s+|στο\s+|έτος\s+)?((?:19|20)\d\d)/i.exec(l.description || ""); if (m) l.year = +m[1]; }
   DATA = [...byCode.values()];
   updatedAt = db.updatedAt;
   BASELINE = db.baseline || (db.listings.map((l) => l.firstSeen).filter(Boolean).sort()[0]) || null;
