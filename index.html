@@ -11,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
 <style>
 /* Layout: εργαλείο δύο ζωνών — χάρτης (εργασία) αριστερά, «φύλλο οικοπέδου» (αποτέλεσμα) δεξιά· σε κινητό στοιβάζονται.
-   Ίδιο στυλ με το flip.html: σκούρο μπλε πλαίσιο, ανοιχτό φύλλο, στρογγυλά κουμπιά (ένα ζεύγος), ένας τρόπος συνδέσμου. Κίνηση: μόνο transform/opacity/clip-path. */
+   Στυλ: σκούρο μπλε πλαίσιο, ανοιχτό φύλλο, στρογγυλά κουμπιά (ένα ζεύγος), ένας τρόπος συνδέσμου. Κίνηση: μόνο transform/opacity/clip-path. */
 :root{
   --bg:#18293a; --panel:#20384c; --ink:#f2f7fb; --muted:#b4c6d4; --line:#3b566b; --chip:#2c465b;
   --accent:#8fdcf2; --parcel:#ff8a4c; --danger:#ff9c8f; --ok:#74e0a1; --warn:#f3cf78;
@@ -175,7 +175,6 @@ section+section{border-color:rgb(255 255 255/.6)}
     <button class="primary" type="submit">Αναζήτηση</button>
     <button type="button" id="loc" title="Βρες το οικόπεδο όπου στέκεσαι">Από τη θέση μου</button>
   </form>
-  <a href="flip.html">Ευκαιρίες flip →</a>
 </header>
 <main>
   <div id="map"></div>
